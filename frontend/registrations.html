@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Registered Users</title>
+
+<style>
+body{
+ background:#d1cec3;
+ font-family:Poppins, sans-serif;
+ padding:95px;
+ display:flex; flex-direction:column; align-items:center; justify-content:center;
+}
+
+table{
+ width: 80px%;
+ border-collapse:collapse;
+ background:#f7f9fc;
+ padding:20px;
+ border-radius:15px;
+ background-color:#ffffff;
+ margin-top:40px;
+}
+
+th{
+ background:#e8edf5;
+ padding:10px;
+ text-align:center;
+}
+
+
+td input{
+  padding:10px;
+  border:1px solid #dcdcdc;
+  border-radius:9px;
+  margin:6px;
+  width:150px;
+  font-size:16px;
+}
+
+button{
+ padding:10px 25px;
+ align-items: center;
+ background:solid #ddd;
+ border:none;
+ border-radius:25px;
+ cursor:pointer;
+ margin:3px;
+}
+</style>
+</head>
+
+<body>
+<h2>All Registrations</h2>
+
+<button onclick="location.href='index.html'">⬅ Back</button>
+<button onclick="getRegistrations()">Refresh</button>
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Email</th>
+<th>Event</th>
+<th>Phone</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="body"></tbody>
+</table>
+
+
+<script>
+const apiBase="http://127.0.0.1:5000";
+
+async function getRegistrations(){
+ let res=await fetch(apiBase + "/registrations");
+ let data=await res.json();
+
+ let body=document.getElementById("body");
+ body.innerHTML="";
+
+ data.forEach(x=>{
+  body.innerHTML+=`
+   <tr>
+    <td><input value="${x.name}"></td>
+    <td><input value="${x.email}"></td>
+    <td><input value="${x.event}"></td>
+    <td><input value="${x.phone}"></td>
+
+    <td>
+      <button onclick='updateReg("${x._id}",this)'>Update</button>
+      <button onclick='deleteReg("${x._id}")'>Delete</button>
+    </td>
+   </tr>
+  `
+ })
+}
+
+async function updateReg(id,btn){
+ let row=btn.parentElement.parentElement;
+ let u={
+   name:row.children[0].children[0].value,
+   email:row.children[1].children[0].value,
+   event:row.children[2].children[0].value,
+   phone:row.children[3].children[0].value,
+ }
+
+ await fetch(apiBase+"/registrations/"+id,{
+   method:"PUT",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify(u)
+ });
+ alert("Updated!");
+ getRegistrations();
+}
+
+async function deleteReg(id){
+ await fetch(apiBase+"/registrations/"+id,{method:"DELETE"});
+ alert("Deleted!");
+ getRegistrations();
+}
+
+getRegistrations();
+</script>
+
+</body>
+</html>
